@@ -1,115 +1,93 @@
-## 👋Is Cursor getting too heavy?  ✨ **New from the same author** → [BaoCode](https://github.com/baocode-dev/baocode) — an awesome desktop GUI for Claude Code: polished, ultra-small, ultra-light.
+# Cursor BYOK Revived
 
-<div align="center">
+[简体中文](README-CN.md) · [Download](https://github.com/ewbang/cursor-byok-revived/releases/latest) · [Report an issue](https://github.com/ewbang/cursor-byok-revived/issues)
 
-# cursor-byok-revived
+Choose your own model in Cursor and use it for Agent conversations and tool calls. The desktop app runs a local gateway that forwards requests for that model to the provider you configure.
 
-An independent fork of [leookun/cursor-byok](https://github.com/leookun/cursor-byok) with support for binary chat requests in Cursor 3.36.4.
-cursor-byok is a local implementation of Cursor's backend.
-<br>
-<br>
-<a href="https://trendshift.io/repositories/39260?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-39260" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/39260" alt="leookun/cursor-byok | Trendshift" width="250" height="55" /></a>
+**v1.0.2 fixes a chat startup failure in Cursor 3.36.4.** If the model test passes but sending a message returns HTTP 400 with `BidiAppend data_binary`, upgrade the gateway. It now reads both binary and hex-encoded messages from Cursor.
 
-[User Guide](https://docs.leokun.cn) · [Download](https://github.com/ewbang/cursor-byok-revived/releases/latest) · [Report an Issue](https://github.com/ewbang/cursor-byok-revived/issues) · [中文版本说明](./README-CN.md)
+## Download for Windows x64
 
-[![Release](https://img.shields.io/github/v/release/ewbang/cursor-byok-revived?style=flat-square)](https://github.com/ewbang/cursor-byok-revived/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/ewbang/cursor-byok-revived/total?style=flat-square)](https://github.com/ewbang/cursor-byok-revived/releases)
-[![License](https://img.shields.io/github/license/ewbang/cursor-byok-revived?style=flat-square)](./LICENSE)
-[![Platforms](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey?style=flat-square)](https://github.com/ewbang/cursor-byok-revived/releases/latest)
+| [v1.0.2 release](https://github.com/ewbang/cursor-byok-revived/releases/tag/v1.0.2) | How to use it |
+| --- | --- |
+| [Installer EXE](https://github.com/ewbang/cursor-byok-revived/releases/download/v1.0.2/Cursor-BYOK_1.0.2_x64-setup.exe) | Run the setup wizard for a standard installation. |
+| [Portable ZIP](https://github.com/ewbang/cursor-byok-revived/releases/download/v1.0.2/cursor-byok-1.0.2-windows-amd64.zip) | Extract the archive to a permanent folder and run `cursor-byok-desktop.exe`. |
+| [SHA-256 checksums](https://github.com/ewbang/cursor-byok-revived/releases/download/v1.0.2/SHA256SUMS.txt) | Compare the downloaded file with the output of PowerShell’s `Get-FileHash`. |
 
+Choose one package. If you are upgrading, quit the previous version from the system tray first. Both packages have Tauri updater signatures. The installer has no Windows Authenticode signature.
 
+## Start your first conversation
 
-</div>
+1. Launch the gateway and select **Cursor** in the model configuration section. If Cursor already uses a proxy, record its settings before continuing.
+2. Initialize the local certificate authority (CA) and follow the prompts to trust it on your device. The gateway configures Cursor’s local proxy and uses the certificate to inspect HTTPS requests sent through it.
+3. Add a model. Choose the protocol your provider supports and enter the service URL, API key and model ID. You can choose any display name. The model ID must match the provider’s identifier.
+4. Save and test the model. Once you receive a response, keep the gateway running and fully restart Cursor.
+5. Open a new chat, select the model by name and send a short message. Check the gateway’s call details to confirm which model responded.
 
-![Connect cursor-byok to a wide range of model APIs](./images/en-brand-1.png)
+![Model configuration in Cursor BYOK](images/en-model-1.png)
 
-![cursor-byok dashboard](./images/en-home-1.png)
+### Choose a protocol
 
-## About
+Match the endpoint in your provider’s documentation to the protocol below. A model may support more than one endpoint.
 
-cursor-byok is an open-source local model gateway for Cursor. It runs a service on your machine that connects Cursor to the model APIs you configure, routes model requests through your own providers, and preserves Cursor Agent capabilities such as tool calling, Skills, and MCP.
+| Example path | Protocol |
+| --- | --- |
+| `/v1/chat/completions` | OpenAI Chat Completions |
+| `/v1/responses` | OpenAI Responses |
+| `/v1/messages` | Anthropic Messages |
 
-You can connect OpenAI- and Anthropic-compatible services, customize endpoints, model IDs, API keys, and request parameters, and use model channels beyond the options built into the platform.
+> Your provider may receive messages, code context and tool results, and may charge for usage. Only connect providers you trust. The gateway stores settings and call records locally. Remove keys, private conversations and source code before sharing logs.
 
-> [!IMPORTANT]
-> cursor-byok is free and open source, but the model APIs you connect may charge for usage. This is an independent project and is not affiliated with or endorsed by Cursor or its developers.
+## Troubleshooting
 
-## Features
+| Symptom | What to check |
+| --- | --- |
+| Model test returns 401 or 403 | Check the API key, service URL and model permissions. |
+| Test passes but the model is missing | Confirm the local CA is trusted and the proxy is enabled. Fully restart Cursor and open a new chat. |
+| No matching call appears in the gateway | Select your model explicitly. `Auto` uses Cursor’s own service. |
+| The `data_binary` error persists | Quit the previous tray process and start v1.0.2 or later from this repository. |
+| Chat works but Tab completion fails | Check the separate Tab service under system settings. |
 
-- **Bring your own model channels:** Configure your own API endpoint, credentials, and model IDs.
-- **Multiple API protocols:** Use OpenAI- and Anthropic-compatible APIs or a custom endpoint.
-- **Model management:** Add, duplicate, edit, reorder, and batch-test multiple model configurations.
-- **Connection benchmarks:** Measure time to first token, generation speed, and inspect raw provider responses.
-- **Agent workflows:** Keep tool calling, Skills, MCP, and multi-turn conversations available.
-- **Session metrics:** Track token usage, cache hit rate, conversation turns, and estimated value.
-- **Cross-platform:** Run on macOS, Windows, and Linux.
+When [reporting an issue](https://github.com/ewbang/cursor-byok-revived/issues), include your OS, Cursor and gateway versions, protocol, model test result and redacted error. Windows logs are under `%USERPROFILE%\.cursor-byok-v3\logs`.
 
-## Quick Start
+## Run from source
 
-1. Download the latest build for your platform from [GitHub Releases](https://github.com/ewbang/cursor-byok-revived/releases/latest).
-2. Launch cursor-byok, open **Model Settings**, and enter the endpoint, API key, and model ID.
-3. Test the model configuration. Once it passes, return to the dashboard and start the service.
-4. Test the model configuration. Once it passes, return to the dashboard and start the service.
-5. After upgrading Cursor or configuring a model for the first time, quit Cursor completely and restart it, then start a new conversation and select the configured model.
+Install stable Rust, Node.js 22, npm and the [Tauri 2 prerequisites](https://v2.tauri.app/start/prerequisites/). From the repository root, run the following commands.
 
-For complete installation steps, system configuration, and Frequently Asked Questions, see the [User Guide](https://docs.leokun.cn).
-
-## Model Management
-
-Model configurations support both OpenAI and Anthropic API protocols. Each model channel can independently define its context window, maximum output tokens, reasoning effort, custom headers, and additional request parameters.
-
-![cursor-byok model settings](./images/en-model-1.png)
-
-## How It Works
-
-```text
-Cursor client
-    │
-    │ Agent requests and tool results
-    ▼
-cursor-byok local service
-    │
-    │ OpenAI- / Anthropic-compatible requests
-    ▼
-Your model API
+```sh
+npm --prefix apps/desktop ci
+npm --prefix apps/desktop run tauri:dev
 ```
 
-cursor-byok handles protocol adaptation, model request forwarding, tool-call coordination, and conversation state on your machine. API keys and application settings are stored locally; requests are still sent to the model provider you configure.
+Use a second terminal to check the frontend and run the protocol and conversation tests.
 
-## Why This Project
+```sh
+npm --prefix apps/desktop run check
+cargo test --locked -p cursor-server --test connect_wire --test interrupt
+```
 
-Many Agent products bundle their tool capabilities with a fixed set of models, subscriptions, and billing options, leaving users limited to the channels offered by the platform.
+### Request flow
 
-cursor-byok is built to return model choice to the user. Developers can make full use of the APIs and credits they already have, choose the models and providers that fit their needs, and self-host related services when required.
+```text
+Cursor → local proxy → decoder → conversation → Agent loop ⇄ model provider
+                                                 ├─ tool results → resume loop
+                                                 ├─ messages and calls → SQLite
+                                                 └─ streamed output → Cursor
+```
 
-## Roadmap
+```text
+apps/desktop/       # Desktop application
+├── src/            # React settings and call history
+└── src-tauri/      # Window, tray, embedded server and updates
+server/src/         # Gateway runtime
+├── local_app/      # Cursor proxy and certificate settings
+├── api/            # Cursor requests and /byok/v1 endpoints
+├── cursor/         # Conversations, context and tool dispatch
+├── run/            # Model loop and interruption handling
+├── provider/       # Provider protocol adapters
+└── store/          # SQLite persistence
+protocols/cursor/   # Protobuf message definitions
+server/tests/       # Protocol and conversation integration tests
+```
 
-The project will continue to improve model compatibility, Agent tooling, local runtime stability, and the self-hosting experience while exploring support for more IDE, chat, and Agent workflows.
-
-See the [release roadmap](https://github.com/leookun/cursor-byok/discussions/32) for plans and progress.
-
-## Community and Support
-
-- [User Guide](https://docs.leokun.cn)
-- [GitHub Issues](https://github.com/ewbang/cursor-byok-revived/issues)
-- [Telegram community](https://t.me/cursor_byok)
-- QQ groups: `1095916242`, `1094411438`, `1095918002`, `1094419321`
-
-
-
-## Development and Contributing
-
-Issues and pull requests are welcome. See the [Contributing Guide](./CONTRIBUTING_EN.md) for prerequisites, build commands, project structure, and contribution guidelines.
-
-## Contributors
-
-<a href="https://github.com/leookun/cursor-byok/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=leookun/cursor-byok" />
-</a>
-
-
-## License
-
-This project is open source under the [MIT License](./LICENSE).
-
-
+This independent community fork is unaffiliated with Cursor. See the [MIT license](LICENSE).
