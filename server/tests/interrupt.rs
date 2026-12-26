@@ -9,7 +9,7 @@ use std::sync::Arc;
 use bytes::Bytes;
 use cursor_server::{
     cursor::prompting::{PromptAssets, PromptCompiler},
-    cursor::protocol::{connect, proto::agent::v1 as pb},
+    cursor::protocol::{connect, proto::agent::v1 as pb, proto::aiserver::v1 as ai},
     cursor::{TransportCommand, TransportRegistry},
     model::{
         CanonicalMessage, ConversationId, ModelConfigInput, ModelSpec, ModelType, Origin,
@@ -441,14 +441,16 @@ async fn queued_user_message_after_turn_ended_starts_the_next_turn() {
     );
     let handle = registry.get_or_create("queued-after-turn").await.unwrap();
     let mut output = handle.subscribe();
-    handle
-        .command(TransportCommand::Append {
-            seqno: 0,
-            message: Box::new(client_run_for(
-                "queued-after-turn",
-                "queued-after-turn-conversation",
-            )),
-        })
+    let request = ai::BidiAppendRequest {
+        request_id: Some(ai::BidiRequestId {
+            request_id: "queued-after-turn".into(),
+        }),
+        data_binary: client_run_for("queued-after-turn", "queued-after-turn-conversation")
+            .encode_to_vec(),
+        ..Default::default()
+    };
+    let decoded = cursor_server::api::cursor::bidi::decode(&request).unwrap();
+    cursor_server::api::cursor::bidi::append(&registry, decoded, None)
         .await
         .unwrap();
 

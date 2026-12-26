@@ -94,6 +94,61 @@ fn captured_kv_ack_hex_decodes_as_agent_client_message() {
     ));
 }
 
+#[test]
+fn bidi_append_binary_and_hex_route_the_same_run() {
+    let message = pb::AgentClientMessage {
+        message: Some(pb::agent_client_message::Message::RunRequest(
+            pb::AgentRunRequest {
+                conversation_id: Some("conversation".into()),
+                requested_model: Some(pb::RequestedModel {
+                    model_id: "test-model".into(),
+                    ..Default::default()
+                }),
+                ..Default::default()
+            },
+        )),
+    };
+    let bytes = message.encode_to_vec();
+    for (data, data_binary) in [(hex::encode(&bytes), vec![]), (String::new(), bytes)] {
+        let wire = ai::BidiAppendRequest {
+            request_id: Some(ai::BidiRequestId {
+                request_id: "run".into(),
+            }),
+            append_seqno: 7,
+            data,
+            data_binary,
+        }
+        .encode_to_vec();
+        let decoded = cursor::bidi::decode(&connect::decode_unary(&wire).unwrap()).unwrap();
+        assert_eq!(decoded.request_id, "run");
+        assert_eq!(decoded.seqno, 7);
+        assert_eq!(decoded.conversation_id(), Some("conversation"));
+        assert_eq!(decoded.model_id(), Some("test-model"));
+        assert_eq!(decoded.message, message);
+    }
+}
+
+#[test]
+fn bidi_append_rejects_truncated_binary_and_conflicting_payloads() {
+    let mut request = ai::BidiAppendRequest {
+        request_id: Some(ai::BidiRequestId {
+            request_id: "run".into(),
+        }),
+        data_binary: vec![0x0a, 0x01],
+        ..Default::default()
+    };
+    assert!(matches!(
+        cursor::bidi::decode(&request),
+        Err(cursor_server::Error::Decode(_))
+    ));
+    request.data_binary = vec![0x0a, 0x00];
+    request.data = "1a0408011a00".into();
+    assert!(matches!(
+        cursor::bidi::decode(&request),
+        Err(cursor_server::Error::Protocol(_))
+    ));
+}
+
 #[tokio::test]
 async fn bidi_append_gzip_body_is_decompressed_before_protobuf_decode() {
     let (_directory, store) = fixtures::temp_store().await;
