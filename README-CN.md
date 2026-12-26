@@ -2,16 +2,18 @@
 
 <div align="center">
 
-# cursor-byok
+# cursor-byok-revived
+
+基于 [leookun/cursor-byok](https://github.com/leookun/cursor-byok) 的独立分支，支持 Cursor 3.36.4 的二进制对话请求。
 
 cursor-byok 是一个运行在本机的 Cursor 模型网关，帮助你在 Cursor 中使用自己配置的模型服务。
 
-[English README](./README.md) · [使用指南](https://docs.leokun.cn) · [下载](https://github.com/leookun/cursor-byok/releases/latest) · [提交问题](https://github.com/leookun/cursor-byok/issues)
+[English README](./README.md) · [使用指南](https://docs.leokun.cn) · [下载](https://github.com/ewbang/cursor-byok-revived/releases/latest) · [提交问题](https://github.com/ewbang/cursor-byok-revived/issues)
 
-[![Release](https://img.shields.io/github/v/release/leookun/cursor-byok?style=flat-square)](https://github.com/leookun/cursor-byok/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/leookun/cursor-byok/total?style=flat-square)](https://github.com/leookun/cursor-byok/releases)
-[![License](https://img.shields.io/github/license/leookun/cursor-byok?style=flat-square)](./LICENSE)
-[![Platforms](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey?style=flat-square)](https://github.com/leookun/cursor-byok/releases/latest)
+[![Release](https://img.shields.io/github/v/release/ewbang/cursor-byok-revived?style=flat-square)](https://github.com/ewbang/cursor-byok-revived/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/ewbang/cursor-byok-revived/total?style=flat-square)](https://github.com/ewbang/cursor-byok-revived/releases)
+[![License](https://img.shields.io/github/license/ewbang/cursor-byok-revived?style=flat-square)](./LICENSE)
+[![Platforms](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey?style=flat-square)](https://github.com/ewbang/cursor-byok-revived/releases/latest)
 
 </div>
 
@@ -41,7 +43,7 @@ cursor-byok 是一个开源的本地模型网关。它在你的设备上运行�
 
 ## 快速开始
 
-1. 从 [GitHub Releases](https://github.com/leookun/cursor-byok/releases/latest) 下载适合你操作系统的最新版本。
+1. 从 [GitHub Releases](https://github.com/ewbang/cursor-byok-revived/releases/latest) 下载适合你操作系统的最新版本。
 2. 启动 cursor-byok，打开 **Cursor 配置**，按提示初始化本地 CA（证书颁发机构）。
 3. 在模型设置中添加模型，填写服务地址、API Key 和模型名称，然后保存并运行 **测试**。
 4. 确认测试通过后，保持 cursor-byok 运行。
@@ -210,7 +212,7 @@ make build-docker    # 构建 Docker 镜像
 ## 社区与反馈
 
 - [中文使用指南](https://docs.leokun.cn/zh/docs)
-- [GitHub Issues](https://github.com/leookun/cursor-byok/issues)
+- [GitHub Issues](https://github.com/ewbang/cursor-byok-revived/issues)
 - [Telegram 社区](https://t.me/cursor_byok)
 - QQ 群：`1095916242`、`1094411438`、`1095918002`、`1094419321`
 
